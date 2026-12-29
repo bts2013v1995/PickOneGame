@@ -1,10 +1,11 @@
-package database;
-import java.io.File;
 
-import java.sql.*;
-import java.util.Properties;
+package database;
+
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.sql.*;
+import java.util.Properties;
 
 public class DBConnection {
 
@@ -12,7 +13,7 @@ public class DBConnection {
             throws SQLException {
 
         Properties properties = new Properties();
-        
+
         File file = new File("db.properties");
 
         System.out.println("Working Directory: "
@@ -25,7 +26,7 @@ public class DBConnection {
                 + file.exists());
 
         try (FileInputStream input =
-                new FileInputStream("db.properties")) {
+                new FileInputStream(file)) {
 
             properties.load(input);
 
@@ -39,6 +40,12 @@ public class DBConnection {
         String url = properties.getProperty("url");
         String user = properties.getProperty("user");
         String password = properties.getProperty("password");
+
+        if (url == null || user == null || password == null) {
+            throw new SQLException(
+                "Database properties are missing. Check db.properties."
+            );
+        }
 
         return DriverManager.getConnection(
             url, user, password
